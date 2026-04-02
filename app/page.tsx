@@ -3,39 +3,34 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useState } from "react";
+import { ResearchPipeline } from "./components/ResearchPipeline";
+import { ResearchUIMessage } from "./types/chat";
 
 export default function Chat() {
   const [input, setInput] = useState("");
-  const { messages, sendMessage } = useChat({
+  const { messages, sendMessage } = useChat<ResearchUIMessage>({
     transport: new DefaultChatTransport({
       api: "/api/research",
     }),
   });
 
-  console.log("messages", messages);
-
   return (
     <div className="flex flex-col w-full max-w-md py-24 mx-auto stretch">
       {messages.map((message) => (
-        <div key={message.id} className="whitespace-pre-wrap">
-          {message.role === "user" ? "User: " : "AI: "}
+        <div key={message.id} className="whitespace-pre-wrap mb-4">
+          <div className="text-xs text-zinc-500 mb-1">
+            {message.role === "user" ? "User" : "AI"}
+          </div>
+
+          {message.role === "assistant" && (
+            <ResearchPipeline message={message} />
+          )}
+
           {message.parts.map((part, i) => {
-            switch (part.type) {
-              case "text":
-                return <div key={`${message.id}-${i}`}>{part.text}</div>;
-              case "tool-weather":
-                return (
-                  <div
-                    key={`${message.id}-${i}`}
-                    className="p-2 my-2 border rounded bg-blue-50"
-                  >
-                    <div>Weather Tool Output:</div>
-                    <pre className="overflow-x-auto text-sm">
-                      {JSON.stringify(part.output, null, 2)}
-                    </pre>
-                  </div>
-                );
-            }
+            if (part.type !== "text") return null;
+            return (
+              <div key={`${message.id}-${i}`}>{part.text}</div>
+            );
           })}
         </div>
       ))}
