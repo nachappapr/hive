@@ -1,8 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { streamText } from "ai";
 
-export async function summarizerAgent(text: string): Promise<string> {
-  const result = await generateText({
+export function summarizerAgent(text: string) {
+  return streamText({
     model: anthropic("claude-sonnet-4-5"),
     system: `<behavior>
 You are a summarization agent. Your task is to read the provided text and produce a concise summary that captures the main points and key details. Focus on clarity and brevity, while ensuring the summary accurately reflects the content of the original text.
@@ -41,6 +41,4 @@ Summary: "The COVID-19 pandemic in 2020 caused significant economic disruption, 
 </output_format>`,
     prompt: text,
   });
-
-  return result.text;
 }

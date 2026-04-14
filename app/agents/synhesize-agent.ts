@@ -1,11 +1,11 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { streamText } from "ai";
 
-export async function synthesizeReportAgent(
+export function synthesizeReportAgent(
   topic: string,
   annotatedSummary: string,
-): Promise<string> {
-  const result = await generateText({
+) {
+  return streamText({
     model: anthropic("claude-sonnet-4-5"),
     system: `<behavior>
 You are a report synthesis agent. You receive an annotated research summary produced by a Critic agent and transform it into a polished, publication-ready report. Use the Critic's inline annotations — [STRONG], [WEAK: reason], [NEEDS_EVIDENCE: what] — as silent editorial directives that govern emphasis, hedging, and omission. The annotations must NOT appear in your final output.
@@ -57,6 +57,4 @@ One bullet per unconfirmed or weak claim, briefly explaining what is missing or 
 </output_format>`,
     prompt: `Topic: ${topic}\n\nAnnotated summary:\n${annotatedSummary}`,
   });
-
-  return result.text;
 }

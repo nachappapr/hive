@@ -1,228 +1,206 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, ChevronUp, Zap } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import {
+  ChevronDown,
+  ChevronRight,
+  Search,
+  FileText,
+  ShieldCheck,
+  FlaskConical,
+  X,
+} from "lucide-react";
 import { ResearchUIMessage } from "../types/chat";
 
 const STEPS = [
   {
     key: "searchAgent",
-    label: "Search Knowledge Base",
-    description: "Finding relevant information and sources",
+    Icon: Search,
+    labels: {
+      running: "Searching the web",
+      complete: "Searched the web",
+      error: "Search failed",
+    },
+    hasDraft: true,
   },
   {
     key: "summarizerAgent",
-    label: "Summarize Findings",
-    description: "Condensing key insights from sources",
+    Icon: FileText,
+    labels: {
+      running: "Summarizing findings",
+      complete: "Summarized findings",
+      error: "Summarization failed",
+    },
+    hasDraft: true,
   },
   {
     key: "criticAgent",
-    label: "Critique & Fact-Check",
-    description: "Evaluating claims and identifying gaps",
+    Icon: ShieldCheck,
+    labels: {
+      running: "Fact-checking & critiquing",
+      complete: "Fact-checked & critiqued",
+      error: "Critique failed",
+    },
+    hasDraft: true,
   },
   {
     key: "synthesizeReport",
-    label: "Synthesize Final Report",
-    description: "Compiling a comprehensive research report",
+    Icon: FlaskConical,
+    labels: {
+      running: "Composing final report",
+      complete: "Composed final report",
+      error: "Synthesis failed",
+    },
+    hasDraft: false,
   },
 ] as const;
 
 type StepKey = (typeof STEPS)[number]["key"];
 type Status = "idle" | "running" | "complete" | "error";
-type StepState = { status: Status; output?: string };
-
-function StepCircle({ status }: { status: Status }) {
-  if (status === "complete") {
-    return (
-      <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 !bg-violet-muted border-2 !border-violet-custom">
-        <Check className="w-3.5 h-3.5 stroke-[2.5] !text-violet-custom" />
-      </div>
-    );
-  }
-  if (status === "running") {
-    return (
-      <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 border-2 !border-indigo-custom">
-        <div className="w-3.5 h-3.5 rounded-full border-2 animate-spin !border-indigo-border !border-t-indigo-custom" />
-      </div>
-    );
-  }
-  if (status === "error") {
-    return (
-      <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold !bg-destructive/20 border-2 !border-destructive !text-destructive">
-        ✕
-      </div>
-    );
-  }
-  return (
-    <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 border-2 !border-border-strong">
-      <div className="w-2.5 h-2.5 rounded-full !bg-border-strong" />
-    </div>
-  );
-}
-
-function ConnectorLine({ fromStatus }: { fromStatus: Status }) {
-  const bgClass =
-    fromStatus === "complete"
-      ? "!bg-violet-border"
-      : fromStatus === "running"
-        ? "!bg-indigo-border"
-        : "!bg-border";
-  return <div className={`w-px flex-1 my-1 ${bgClass}`} />;
-}
 
 export function ResearchPipeline({ message }: { message: ResearchUIMessage }) {
-  const sidebarMode = false;
-  const [expanded, setExpanded] = useState<Partial<Record<StepKey, boolean>>>({});
+  const [userToggled, setUserToggled] = useState<
+    Partial<Record<StepKey, boolean>>
+  >({});
 
-  const steps: Record<StepKey, StepState> = {
-    searchAgent: { status: "idle" },
-    summarizerAgent: { status: "idle" },
-    criticAgent: { status: "idle" },
-    synthesizeReport: { status: "idle" },
+  const statuses: Record<StepKey, Status> = {
+    searchAgent: "idle",
+    summarizerAgent: "idle",
+    criticAgent: "idle",
+    synthesizeReport: "idle",
   };
+  const drafts: Partial<Record<StepKey, string>> = {};
 
   for (const part of message.parts) {
     if (part.type === "data-research-status") {
-      const key = part.data.tool as StepKey;
-      if (steps[key]) steps[key].status = part.data.status;
+      const k = part.data.tool as StepKey;
+      if (k in statuses) statuses[k] = part.data.status;
     }
-    for (const { key } of STEPS) {
-      if (part.type === `tool-${key}` && "state" in part) {
-        const p = part as { state: string; output?: unknown };
-        if (p.state === "output-available" && p.output !== undefined) {
-          steps[key].output =
-            typeof p.output === "string"
-              ? p.output
-              : JSON.stringify(p.output, null, 2);
-        }
-      }
-    }
+    if (part.type === "data-search-draft") drafts.searchAgent = part.data;
+    if (part.type === "data-summarizer-draft")
+      drafts.summarizerAgent = part.data;
+    if (part.type === "data-critic-draft") drafts.criticAgent = part.data;
   }
 
-  const anyActive = STEPS.some(({ key }) => steps[key].status !== "idle");
+  const anyActive = STEPS.some(({ key }) => statuses[key] !== "idle");
   if (!anyActive) return null;
 
+  function isExpanded(key: StepKey) {
+    if (key in userToggled) return userToggled[key]!;
+    return statuses[key] === "running";
+  }
+
+  function toggle(key: StepKey) {
+    setUserToggled((s) => ({ ...s, [key]: !isExpanded(key) }));
+  }
+
   return (
-    <div
-      className={
-        sidebarMode
-          ? "flex flex-col h-full text-sm"
-          : "rounded-2xl text-sm p-6 !bg-surface-elevated border !border-border"
-      }
-    >
-      {/* Header */}
-      <div
-        className={
-          sidebarMode
-            ? "sticky top-0 z-10 px-5 pt-5 pb-4 border-b !bg-surface-elevated !border-border"
-            : "mb-5"
-        }
-      >
-        <div className="flex items-center gap-2.5 mb-1">
-          <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 !bg-indigo-muted">
-            <Zap className="w-3 h-3 !text-indigo-custom" />
-          </div>
-          <h3 className="font-semibold text-[13px] leading-none !font-serif !text-foreground">
-            Agent Pipeline
-          </h3>
-        </div>
-        <p className={`${sidebarMode ? "text-[11px]" : "text-xs"} ml-7 !text-foreground-subtle`}>
-          Autonomous reasoning process
-        </p>
-      </div>
+    <div className="space-y-0.5">
+      {STEPS.map(({ key, Icon, labels, hasDraft }) => {
+        const status = statuses[key];
+        if (status === "idle") return null;
 
-      {/* Steps */}
-      <div className={sidebarMode ? "px-5 py-4 flex-1" : ""}>
-        {STEPS.map(({ key, label, description }, idx) => {
-          const { status, output } = steps[key];
-          const isLast = idx === STEPS.length - 1;
-          const canExpand = !!output;
-          const isExpanded = !!expanded[key];
+        const draft = drafts[key];
+        const expanded = isExpanded(key);
+        const canExpand = hasDraft && !!draft;
+        const label = labels[status];
 
-          if (status === "running") {
-            return (
-              <div key={key} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <StepCircle status={status} />
-                  {!isLast && <ConnectorLine fromStatus={status} />}
+        const labelColor =
+          status === "running"
+            ? "var(--foreground)"
+            : status === "error"
+              ? "var(--rose)"
+              : "var(--foreground-muted)";
+
+        const iconColor =
+          status === "running"
+            ? "var(--violet)"
+            : status === "error"
+              ? "var(--rose)"
+              : "var(--foreground-subtle)";
+
+        return (
+          <div key={key}>
+            <button
+              onClick={() => canExpand && toggle(key)}
+              disabled={!canExpand}
+              className={`flex items-center gap-2.5 w-full px-2 py-1.5 -mx-2 rounded-md transition-colors text-left ${
+                canExpand
+                  ? "hover:!bg-surface-raised cursor-pointer"
+                  : "cursor-default"
+              }`}
+            >
+              {/* Leading indicator: spinner if running, contextual icon otherwise */}
+              {status === "running" ? (
+                <div className="relative w-4 h-4 flex-shrink-0">
+                  <div
+                    className="absolute inset-0 rounded-full border-[1.5px] border-transparent animate-spin"
+                    style={{
+                      borderTopColor: "var(--violet)",
+                      borderRightColor: "var(--violet)",
+                    }}
+                  />
                 </div>
-                <div className="flex-1 pb-4">
-                  <div className="rounded-xl p-4 border !border-indigo-border !bg-indigo-muted">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-[13px] !text-indigo-custom">
-                        {label}
-                      </span>
-                      <Badge className="text-[10px] h-4 px-1.5 border !bg-indigo-muted !text-indigo-custom !border-indigo-border">
-                        Active
-                      </Badge>
-                    </div>
-                    <p className="text-xs mb-3 !text-foreground-subtle">{description}</p>
-                    <div className="flex items-center gap-2 text-xs mb-3 !text-foreground-muted">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0 !bg-indigo-custom" />
-                      Working...
-                    </div>
-                    <div className="h-0.5 w-full rounded-full overflow-hidden !bg-border">
-                      <div className="h-full rounded-full w-4/5 animate-pulse bg-[linear-gradient(to_right,var(--indigo-custom),var(--violet-custom))]" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          }
+              ) : status === "error" ? (
+                <X
+                  className="w-4 h-4 flex-shrink-0"
+                  style={{ color: iconColor }}
+                />
+              ) : (
+                <Icon
+                  className="w-4 h-4 flex-shrink-0"
+                  style={{ color: iconColor }}
+                />
+              )}
 
-          const labelClass =
-            status === "complete"
-              ? "!text-foreground"
-              : status === "error"
-                ? "!text-destructive"
-                : "!text-foreground-subtle";
+              {/* Label */}
+              <span
+                className="text-[13px] flex-1 leading-none"
+                style={{ color: labelColor }}
+              >
+                {label}
+                {status === "running" && (
+                  <span className="inline-block ml-0.5 animate-pulse">…</span>
+                )}
+              </span>
 
-          const statusClass =
-            status === "complete"
-              ? "!text-violet-custom"
-              : status === "error"
-                ? "!text-destructive"
-                : "!text-foreground-subtle";
+              {/* Chevron */}
+              {canExpand &&
+                (expanded ? (
+                  <ChevronDown
+                    className="w-3.5 h-3.5 flex-shrink-0 transition-transform"
+                    style={{ color: "var(--foreground-subtle)" }}
+                  />
+                ) : (
+                  <ChevronRight
+                    className="w-3.5 h-3.5 flex-shrink-0 transition-transform"
+                    style={{ color: "var(--foreground-subtle)" }}
+                  />
+                ))}
+            </button>
 
-          const statusLabel =
-            status === "complete" ? "Done" : status === "error" ? "Error" : "Pending";
-
-          return (
-            <div key={key} className="flex gap-3">
-              <div className="flex flex-col items-center">
-                <StepCircle status={status} />
-                {!isLast && <ConnectorLine fromStatus={status} />}
-              </div>
-              <div className="flex-1 pb-4">
-                <button
-                  onClick={() =>
-                    canExpand && setExpanded((e) => ({ ...e, [key]: !e[key] }))
-                  }
-                  disabled={!canExpand}
-                  className={`flex items-center justify-between w-full py-0.5 ${canExpand ? "cursor-pointer" : "cursor-default"}`}
-                >
-                  <span className={`font-medium text-[13px] ${labelClass}`}>{label}</span>
-                  <div className={`flex items-center gap-1.5 text-xs ${statusClass}`}>
-                    <span>{statusLabel}</span>
-                    {canExpand &&
-                      (isExpanded ? (
-                        <ChevronUp className="w-3.5 h-3.5" />
-                      ) : (
-                        <ChevronDown className="w-3.5 h-3.5" />
-                      ))}
-                  </div>
-                </button>
-                {isExpanded && output && (
-                  <div className="mt-2 rounded-lg p-3 text-xs whitespace-pre-wrap max-h-52 overflow-y-auto !bg-surface-deep border !border-border !text-foreground-muted !font-mono">
-                    {output}
-                  </div>
+            {/* Expanded inline draft */}
+            {expanded && draft && (
+              <div
+                className="ml-[26px] mt-1 mb-2 pl-3 border-l text-[12px] whitespace-pre-wrap leading-[1.65] max-h-80 overflow-y-auto"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  color: "var(--foreground-muted)",
+                  fontFamily: "var(--font-sans)",
+                }}
+              >
+                {draft}
+                {status === "running" && (
+                  <span
+                    className="inline-block w-[6px] h-[11px] ml-0.5 align-middle animate-pulse"
+                    style={{ background: "var(--violet)" }}
+                  />
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

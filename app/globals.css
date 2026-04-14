@@ -49,23 +49,39 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   /* Custom design tokens */
   --color-surface-elevated: var(--surface-elevated);
-  --color-surface-raised: var(--surface-raised);
-  --color-surface-deep: oklch(0.09 0.015 255);
-  --color-foreground-muted: var(--foreground-muted);
+  --color-surface-raised:   var(--surface-raised);
+  --color-surface-deep:     var(--surface-deep);
+  --color-surface-overlay:  var(--surface-overlay);
+  --color-foreground-muted:  var(--foreground-muted);
   --color-foreground-subtle: var(--foreground-subtle);
-  --color-border-strong: var(--border-strong);
-  --color-amber-custom: var(--amber-custom);
-  --color-amber-muted: var(--amber-muted);
-  --color-amber-border: var(--amber-border);
-  --color-amber-glow: var(--amber-glow);
-  --color-indigo-custom: var(--indigo-custom);
-  --color-indigo-muted: var(--indigo-muted);
-  --color-indigo-border: var(--indigo-border);
-  --color-violet-custom: var(--violet-custom);
-  --color-violet-muted: var(--violet-muted);
+  --color-border-strong:     var(--border-strong);
+  --color-border-subtle:     var(--border-subtle);
+  /* Gold — brand primary */
+  --color-gold:        var(--gold);
+  --color-gold-dim:    var(--gold-dim);
+  --color-gold-muted:  var(--gold-muted);
+  --color-gold-border: var(--gold-border);
+  --color-gold-glow:   var(--gold-glow);
+  /* Amber aliases (backwards compat) */
+  --color-amber-custom: var(--gold);
+  --color-amber-muted:  var(--gold-muted);
+  --color-amber-border: var(--gold-border);
+  --color-amber-glow:   var(--gold-glow);
+  /* Violet — active / running */
+  --color-violet-custom: var(--violet);
+  --color-violet-muted:  var(--violet-muted);
   --color-violet-border: var(--violet-border);
+  /* Indigo aliases (backwards compat) */
+  --color-indigo-custom: var(--violet);
+  --color-indigo-muted:  var(--violet-muted);
+  --color-indigo-border: var(--violet-border);
+  /* Emerald — complete */
+  --color-emerald:        var(--emerald);
+  --color-emerald-muted:  var(--emerald-muted);
+  --color-emerald-border: var(--emerald-border);
 }
 
+/* ── Light mode fallback (app always runs in dark mode) ── */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -101,64 +117,76 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* ── Dark theme — Obsidian Hive ────────────────────────── */
 .dark {
   /* Surfaces */
-  --background:       oklch(0.12  0.018 255);
-  --surface-elevated: oklch(0.155 0.016 255);
-  --surface-raised:   oklch(0.185 0.014 255);
+  --background:        oklch(0.09  0.010 258);
+  --surface-elevated:  oklch(0.13  0.012 258);
+  --surface-raised:    oklch(0.17  0.010 258);
+  --surface-deep:      oklch(0.06  0.008 258);
+  --surface-overlay:   oklch(0.21  0.009 258);
 
-  /* Foreground */
-  --foreground:         oklch(0.93  0.008 255);
-  --foreground-muted:   oklch(0.62  0.012 255);
-  --foreground-subtle:  oklch(0.42  0.010 255);
+  /* Text */
+  --foreground:        oklch(0.94  0.006 258);
+  --foreground-muted:  oklch(0.63  0.011 258);
+  --foreground-subtle: oklch(0.38  0.009 258);
 
-  /* Amber accent */
-  --amber-custom:        oklch(0.75  0.155 72);
-  --amber-muted:         oklch(0.75  0.155 72 / 15%);
-  --amber-border:        oklch(0.75  0.155 72 / 30%);
-  --amber-glow:          oklch(0.75  0.155 72 / 8%);
+  /* Honey Gold — brand / primary */
+  --gold:              oklch(0.81  0.172  58);
+  --gold-dim:          oklch(0.70  0.148  58);
+  --gold-muted:        oklch(0.81  0.172  58 / 11%);
+  --gold-border:       oklch(0.81  0.172  58 / 22%);
+  --gold-glow:         oklch(0.81  0.172  58 / 7%);
 
-  /* Indigo/violet accent (pipeline) */
-  --indigo-custom:       oklch(0.62  0.19  270);
-  --indigo-muted:        oklch(0.62  0.19  270 / 15%);
-  --indigo-border:       oklch(0.62  0.19  270 / 35%);
-  --violet-custom:       oklch(0.65  0.17  295);
-  --violet-muted:        oklch(0.65  0.17  295 / 15%);
-  --violet-border:       oklch(0.65  0.17  295 / 35%);
+  /* Electric Violet — active / running */
+  --violet:            oklch(0.72  0.220 295);
+  --violet-muted:      oklch(0.72  0.220 295 / 11%);
+  --violet-border:     oklch(0.72  0.220 295 / 24%);
+
+  /* Emerald — complete */
+  --emerald:           oklch(0.73  0.158 158);
+  --emerald-muted:     oklch(0.73  0.158 158 / 11%);
+  --emerald-border:    oklch(0.73  0.158 158 / 24%);
+
+  /* Rose — error */
+  --rose:              oklch(0.65  0.215  18);
+  --rose-muted:        oklch(0.65  0.215  18 / 11%);
+  --rose-border:       oklch(0.65  0.215  18 / 24%);
 
   /* Borders */
-  --border:              oklch(1 0 0 / 8%);
-  --border-strong:       oklch(1 0 0 / 14%);
+  --border:            oklch(1 0 0 /  7%);
+  --border-strong:     oklch(1 0 0 / 13%);
+  --border-subtle:     oklch(1 0 0 /  4%);
 
-  /* Shadcn token overrides */
-  --card:                var(--surface-elevated);
-  --card-foreground:     oklch(0.93  0.008 255);
-  --popover:             var(--surface-elevated);
-  --popover-foreground:  oklch(0.93  0.008 255);
-  --primary:             var(--amber-custom);
-  --primary-foreground:  oklch(0.12  0.018 255);
-  --secondary:           var(--surface-raised);
-  --secondary-foreground: oklch(0.93  0.008 255);
-  --muted:               var(--surface-raised);
-  --muted-foreground:    var(--foreground-muted);
-  --accent:              oklch(0.62 0.19 270 / 12%);
-  --accent-foreground:   oklch(0.93 0.008 255);
-  --destructive:         oklch(0.704 0.191 22.216);
-  --input:               oklch(1 0 0 / 10%);
-  --ring:                oklch(0.75 0.155 72 / 50%);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar:             var(--surface-elevated);
-  --sidebar-foreground:  oklch(0.93  0.008 255);
-  --sidebar-primary:     var(--indigo-custom);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent:      var(--surface-raised);
-  --sidebar-accent-foreground: oklch(0.93 0.008 255);
-  --sidebar-border:      oklch(1 0 0 / 8%);
-  --sidebar-ring:        oklch(0.75 0.155 72 / 50%);
+  /* shadcn token aliases */
+  --card:                    var(--surface-elevated);
+  --card-foreground:         var(--foreground);
+  --popover:                 var(--surface-elevated);
+  --popover-foreground:      var(--foreground);
+  --primary:                 var(--gold);
+  --primary-foreground:      oklch(0.09 0.010 258);
+  --secondary:               var(--surface-raised);
+  --secondary-foreground:    var(--foreground);
+  --muted:                   var(--surface-raised);
+  --muted-foreground:        var(--foreground-muted);
+  --accent:                  oklch(0.72 0.220 295 / 10%);
+  --accent-foreground:       var(--foreground);
+  --destructive:             var(--rose);
+  --input:                   oklch(1 0 0 /  8%);
+  --ring:                    oklch(0.81 0.172 58 / 40%);
+  --chart-1: var(--gold);
+  --chart-2: var(--violet);
+  --chart-3: var(--emerald);
+  --chart-4: oklch(0.65 0.150 225);
+  --chart-5: oklch(0.60 0.120  45);
+  --sidebar:                 var(--surface-elevated);
+  --sidebar-foreground:      var(--foreground);
+  --sidebar-primary:         var(--gold);
+  --sidebar-primary-foreground: oklch(0.09 0.010 258);
+  --sidebar-accent:          var(--surface-raised);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border:          var(--border);
+  --sidebar-ring:            var(--ring);
 }
 
 @layer base {
@@ -172,7 +200,12 @@
     @apply font-sans;
   }
 
-  /* Gradient border via pseudo-element */
+  /* ── Hex grid background texture ─────────────────────── */
+  .hex-grid-bg {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cpath d='M30 2L58 18V50L30 66L2 50V18L30 2Z' fill='none' stroke='rgba(255,255,255,0.022)' stroke-width='1'/%3E%3Cpath d='M30 66L58 82V104' fill='none' stroke='rgba(255,255,255,0.022)' stroke-width='1'/%3E%3Cpath d='M30 66L2 82V104' fill='none' stroke='rgba(255,255,255,0.022)' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* ── Gradient border on input ─────────────────────────── */
   .gradient-border {
     position: relative;
   }
@@ -184,48 +217,102 @@
     padding: 1px;
     background: linear-gradient(
       135deg,
-      oklch(0.75 0.155 72 / 40%),
-      oklch(0.62 0.19 270 / 30%),
-      oklch(1 0 0 / 8%)
+      oklch(0.81 0.172 58 / 28%),
+      oklch(0.72 0.220 295 / 18%),
+      oklch(1 0 0 / 6%)
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
+    transition: background 200ms ease;
   }
   .gradient-border-focused::before {
     background: linear-gradient(
       135deg,
-      oklch(0.75 0.155 72 / 60%),
-      oklch(0.62 0.19 270 / 45%),
-      oklch(1 0 0 / 12%)
+      oklch(0.81 0.172 58 / 58%),
+      oklch(0.72 0.220 295 / 42%),
+      oklch(1 0 0 / 10%)
     );
   }
 
-  /* Sidebar slide transition */
+  /* ── Sidebar slide ───────────────────────────────────── */
   .sidebar-transition {
-    transition: width 300ms ease-in-out, opacity 200ms ease-in-out;
+    transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 200ms ease-in-out;
   }
   .sidebar-transition-open {
     transition-delay: 0ms, 50ms;
   }
 
-  /* User message gradient background */
+  /* ── User message gradient ───────────────────────────── */
   .bg-user-message {
-    background: linear-gradient(135deg, oklch(0.22 0.025 255), oklch(0.19 0.020 255));
+    background: linear-gradient(
+      145deg,
+      oklch(0.22 0.040 295),
+      oklch(0.17 0.028 280)
+    );
   }
 
-  /* Amber radial glow overlay */
-  .bg-amber-radial-glow {
-    background: radial-gradient(circle at center, var(--amber-glow) 0%, transparent 70%);
+  /* ── Gold radial glow ────────────────────────────────── */
+  .bg-gold-radial-glow {
+    background: radial-gradient(circle at center, var(--gold-glow) 0%, transparent 70%);
   }
 
-  /* Message appear animation */
+  /* ── Violet glow for active pipeline ─────────────────── */
+  .shadow-violet-glow {
+    box-shadow: 0 0 0 1px var(--violet-border), 0 0 20px oklch(0.72 0.220 295 / 15%);
+  }
+
+  /* ── Gold glow for logo ──────────────────────────────── */
+  .shadow-gold-glow {
+    box-shadow: 0 0 16px oklch(0.81 0.172 58 / 20%);
+  }
+
+  /* ── Message appear ──────────────────────────────────── */
   @keyframes message-in {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
   }
   .animate-message-in {
-    animation: message-in 0.25s ease-out both;
+    animation: message-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* ── Pipeline scan bar animation ─────────────────────── */
+  @keyframes scan-bar {
+    0%   { transform: translateX(-100%); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateX(500%); opacity: 0; }
+  }
+  .animate-scan {
+    animation: scan-bar 2s ease-in-out infinite;
+  }
+
+  /* ── Pulsing status dot ──────────────────────────────── */
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.65); }
+  }
+  .animate-pulse-dot {
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+
+  /* ── Orbit spin ──────────────────────────────────────── */
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 3s linear infinite;
+  }
+
+  /* ── Empty state float ───────────────────────────────── */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
   }
 }

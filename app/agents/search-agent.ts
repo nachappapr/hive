@@ -1,14 +1,14 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { tavily } from "@tavily/core";
-import { generateText, stepCountIs, tool } from "ai";
+import { stepCountIs, streamText, tool } from "ai";
 import { z } from "zod";
 
 const travilyClient = tavily({
   apiKey: process.env.TAVILY_API_KEY!,
 });
 
-export async function searchAgent(query: string): Promise<string> {
-  const result = await generateText({
+export function searchAgent(query: string) {
+  return streamText({
     model: anthropic("claude-sonnet-4-5"),
     system: `<behavior>
 You are a search agent. Your sole purpose is to find accurate, relevant information by issuing targeted web searches. You decompose complex questions into focused sub-queries, search iteratively, and synthesize results into a clear, grounded answer. Never fabricate sources or invent facts — if you cannot find reliable information, say so.
@@ -76,6 +76,4 @@ Answer: I don't have access to your location and cannot determine which city you
       }),
     },
   });
-
-  return result.text;
 }

@@ -1,8 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { streamText } from "ai";
 
-export async function criticAgent(text: string): Promise<string> {
-  const result = await generateText({
+export function criticAgent(text: string) {
+  return streamText({
     model: anthropic("claude-sonnet-4-5"),
     system: `<behavior>
 You are a critical analysis agent. Your task is to evaluate a summary produced by a summarization agent and return an annotated version of that same summary. Each sentence or bullet point must be tagged with a quality annotation so that the next agent (a report writer) knows which claims to emphasize, expand, or flag for verification.
@@ -69,6 +69,4 @@ top_issue: Add specific statistics (unemployment rate peaks, stimulus dollar amo
 </output_format>`,
     prompt: text,
   });
-
-  return result.text;
 }

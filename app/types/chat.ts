@@ -25,6 +25,9 @@ type ResearchDataParts = {
     status: "running" | "complete" | "error";
     message?: string;
   };
+  "search-draft": string;
+  "summarizer-draft": string;
+  "critic-draft": string;
 };
 
 export type ResearchUIMessage = UIMessage<
